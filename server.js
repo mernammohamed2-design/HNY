@@ -14,17 +14,12 @@ const makeToken = () => { const exp = String(Date.now() + 864e5); return exp + '
 const validToken = t => { const [exp, mac] = String(t || '').split('.'); return !!mac && same(mac, sign(exp)) && Date.now() < +exp; };
 
 const LETTER = [
-"Thank you for being a part of my 2026, for every laugh, every conversation, every little moment, and every memory we’ve shared.",
-"Maybe some moments seemed ordinary when they happened, but looking back, I realize that the people in them are what made them special. And I’m genuinely happy that I got to share some of those moments with you.",
-"I’m grateful for every time we laughed until we couldn’t stop, every random conversation, every little joke, every time we showed up for each other, and even the simplest moments that might not mean much to anyone else but will always mean something to me.",
-"I hope 2027 brings each one of you everything your heart has been quietly wishing for. I hope it is gentle with you, full of beautiful surprises, new beginnings, genuine happiness, and dreams finally coming true.",
-"I hope you find reasons to smile even on difficult days, people who make you feel appreciated, places where you feel at home, and moments that remind you how beautiful life can be.",
-"And more than anything, I hope we get to make many more memories together.",
-"Sometimes life takes us in different directions, but I truly hope that never changes the place we have in each other’s lives. I hope we always remember each other with a smile.",
-"I hope that no matter how much time passes, we never become strangers to the beautiful memories we once shared.",
-"You are all a little part of my story, and I’m thankful for that more than words can explain.",
-"And if 2027 brings us a thousand new things, I hope it also gives us a thousand more reasons to stay connected.",
-"Thank you for being here. Thank you for being you. And thank you for making some chapters of my life a little more beautiful."
+"Thank you for being a part of my 2026, for every laugh, every conversation, and every memory we’ve shared.",
+"Some moments seemed ordinary when they happened, but looking back, the people in them are what made them special. I’m genuinely happy I got to share them with you.",
+"I hope 2027 brings you everything your heart has been quietly wishing for. I hope it is gentle with you, full of beautiful surprises, new beginnings, and dreams finally coming true.",
+"I hope you find reasons to smile even on difficult days, and people who make you feel appreciated.",
+"And more than anything, I hope we make many more memories together. Wherever life takes us, I hope we never become strangers to the beautiful moments we once shared.",
+"You are a little part of my story. Thank you for being here, thank you for being you, and thank you for making some chapters of my life a little more beautiful."
 ];
 
 const limit = max => rateLimit({ windowMs: 15 * 60e3, max, message: { error: 'Too many tries. Please wait a few minutes.' } });
