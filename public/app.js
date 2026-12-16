@@ -20,6 +20,7 @@ $('go').onclick = () => {
   visitor = $('name').value.trim();
   if (!visitor) return $('e2').textContent = 'Please write your name first.';
   document.querySelectorAll('.who').forEach(e => e.textContent = visitor);
+  $('seal').textContent = Array.from(visitor)[0].toUpperCase();
   show('s3');
 };
 $('open').onclick = async () => { $('open').disabled = true; $('env').classList.add('open'); await wait(1900); show('s4'); };
@@ -28,31 +29,52 @@ $('unlock').onclick = async () => {
   try {
     const data = await post('/api/unlock', { password: $('pass').value });
     token = data.token;
-    $('letter').replaceChildren(...data.letter.map((t, i) => {
-      const p = document.createElement('p'); p.textContent = t; p.style.animationDelay = i * 0.2 + 's'; return p;
-    }));
     show('s5');
+    typeLetter(data.letter);
   } catch (e) { $('e4').textContent = errorText(e); }
   b.disabled = false; b.textContent = 'Unlock ♡';
 };
+let typing = false, rush = false;
+async function typeLetter(paragraphs) {
+  if (typing) return;
+  typing = true;
+  rush = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('letter').replaceChildren();
+  for (const text of paragraphs) {
+    const p = document.createElement('p');
+    $('letter').append(p);
+    for (const ch of text) {
+      if (rush) { p.textContent = text; break; }
+      p.textContent += ch;
+      await wait(25);
+    }
+  }
+  $('sign').classList.add('on');
+  $('reply').classList.add('on');
+}
+document.querySelector('.paper').addEventListener('click', () => { rush = true; });
 function finish(sent) {
   $('endTitle').textContent = sent ? 'Your little note is safely tucked away. 🤍' : 'Sometimes, just being here is enough. 🤍';
   $('endText').textContent = sent ? 'Thank you for taking a moment to write back. You made this little surprise even more special.' : '';
   show('s7');
 }
-$('done').onclick = async () => {
-  const message = $('msg').value.trim(), b = $('done');
-  if (!message) return $('e5').textContent = 'Write a few words first, or choose “Maybe next time”.';
-  b.disabled = $('skip').disabled = true; b.textContent = 'Sending…'; $('e5').textContent = '';
+async function send(button) {
+  const message = $('msg').value.trim(), label = button.textContent;
+  $('done').disabled = $('skip').disabled = true; button.textContent = 'Sending…'; $('e5').textContent = '';
   try {
     await post('/api/reply', { token, name: visitor, message });
-    $('note').textContent = message; show('s6'); $('note').classList.add('drop');
-    await wait(3400); finish(true);
+    if (message) {
+      $('note').textContent = message; show('s6'); $('note').classList.add('drop');
+      await wait(3400);
+    }
+    finish(!!message);
   } catch (e) {
     $('e5').textContent = errorText(e);
-    b.disabled = $('skip').disabled = false; b.textContent = 'Try again ♡';
+    $('done').disabled = $('skip').disabled = false; button.textContent = label;
   }
-};
-$('skip').onclick = () => finish(false);
+}
+$('done').onclick = () => send($('done'));
+$('skip').onclick = () => send($('skip'));
+$('msg').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('done').disabled) send($('done')); });
 $('name').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
 $('pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('unlock').click(); });

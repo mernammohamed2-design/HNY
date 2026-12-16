@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A Little Surprise — Happy New Year 2027</title>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
+<link rel="stylesheet" href="style.css?v=4"></head><body>
 <div id="sparks" aria-hidden="true"></div>
 <main>
 <section id="s1" class="on">
@@ -17,13 +17,15 @@
 </section>
 <section id="s2">
   <h2>Before we begin…</h2><p>May I know who’s opening this little surprise? 🤍</p>
+  <div class="stack" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>
+  <p>Write your name to find your letter ♡</p>
   <input id="name" maxlength="40" placeholder="Write your name here…" aria-label="Your name">
   <button class="btn" id="go">Continue ♡</button><p class="err" id="e2" role="alert"></p>
 </section>
 <section id="s3">
   <div class="env" id="env"><div class="sheet"></div><div class="flap"></div>
-    <div class="front"><b>Happy New Year 2027</b><span>Especially for <span class="who"></span></span><em class="hand">From Mirna ♡</em></div>
-    <div class="seal">M</div></div>
+    <div class="front"></div>
+    <div class="seal" id="seal"></div></div>
   <p>You have a little letter waiting for you…</p><button class="btn" id="open">Open your letter</button>
 </section>
 <section id="s4">
@@ -33,11 +35,10 @@
 </section>
 <section id="s5">
   <article class="paper"><h2>To <span class="who"></span>,</h2><p class="hand">A little note from Mirna 🤍</p>
-    <div id="letter"></div><p class="hand sign">With lots of love,<br>Mirna ♡</p></article>
-  <div class="reply">
-    <h3>Before you close this little letter… 🤍</h3><p>Is there something you’d like to say back?</p>
-    <p class="small">If you feel like sending a little wish, a sweet thought, or just a few words back, I’d love to read them.</p>
-    <textarea id="msg" rows="4" maxlength="600" placeholder="Write me a little something…" aria-label="Your reply"></textarea>
+    <div id="letter"></div><p class="hand sign" id="sign">With lots of love,<br>Mirna ♡</p></article>
+  <div class="reply" id="reply">
+    <p>If you feel like sending a little wish, a sweet thought, or just a few words back, I’d love to read them.</p>
+    <input id="msg" maxlength="600" placeholder="Write me a little something…" aria-label="Your reply">
     <button class="btn" id="done">Done ♡</button><p class="err" id="e5" role="alert"></p>
     <button class="link" id="skip">Maybe next time</button>
   </div>
@@ -52,4 +53,4 @@
   <p>Dear <span class="who"></span>, wishing you a year full of happiness, beautiful memories, and everything your heart hopes for.</p>
   <p class="hand sign">With love,<br>Mirna ♡</p>
 </section>
-</main><script src="app.js?v=3"></script></body></html>
+</main><script src="app.js?v=4"></script></body></html>

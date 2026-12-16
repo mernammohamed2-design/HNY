@@ -30,7 +30,9 @@ const LETTER = [
 const limit = max => rateLimit({ windowMs: 15 * 60e3, max, message: { error: 'Too many tries. Please wait a few minutes.' } });
 
 app.post('/api/unlock', limit(30), (req, res) => {
-  const ok = same(String(req.body.password || '').trim(), process.env.LETTER_PASSWORD || '2027');
+  // Any word together with 2027 opens the letter, e.g. sara2027
+  const pass = String(req.body.password || '').trim();
+  const ok = pass.includes('2027') && pass.replace('2027', '').trim().length > 0;
   if (!ok) return res.status(401).json({ error: 'Not quite! Try again, there’s something lovely waiting for you. 🤍' });
   res.json({ token: makeToken(), letter: LETTER });
 });
@@ -40,14 +42,14 @@ app.post('/api/reply', limit(10), async (req, res) => {
   if (!validToken(req.body.token)) return res.status(401).json({ error: 'Your session expired. Copy your note, refresh, and try again.' });
   const name = String(req.body.name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
   const message = String(req.body.message || '').trim().slice(0, 600);
-  if (!name || !message) return res.status(400).json({ error: 'Please write a little something first.' });
+  if (!name) return res.status(400).json({ error: 'Please enter your name first.' });
   const date = new Date().toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short', timeZone: process.env.TZ_NAME || 'Africa/Cairo' });
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${(process.env.RESEND_API_KEY || '').trim()}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: 'New Year Letter <onboarding@resend.dev>', to: [TO], subject: 'A Little New Year Reply – 2027',
-        text: `A new reply from your New Year letter!\n\nVisitor’s name:\n${name}\n\nTheir message:\n${message}\n\nSubmission date and time:\n${date}` }),
+        text: `A new reply from your New Year letter!\n\nVisitor’s name:\n${name}\n\nTheir message:\n${message || 'No reply'}\n\nSubmission date and time:\n${date}` }),
       signal: AbortSignal.timeout(15000)
     });
     if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`);
