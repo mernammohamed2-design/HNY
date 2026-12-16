@@ -15,11 +15,10 @@ const validToken = t => { const [exp, mac] = String(t || '').split('.'); return 
 
 const LETTER = [
 "Thank you for being a part of my 2026, for every laugh, every conversation, and every memory we’ve shared.",
-"Some moments seemed ordinary when they happened, but looking back, the people in them are what made them special. I’m genuinely happy I got to share them with you.",
-"I hope 2027 brings you everything your heart has been quietly wishing for. I hope it is gentle with you, full of beautiful surprises, new beginnings, and dreams finally coming true.",
-"I hope you find reasons to smile even on difficult days, and people who make you feel appreciated.",
-"And more than anything, I hope we make many more memories together. Wherever life takes us, I hope we never become strangers to the beautiful moments we once shared.",
-"You are a little part of my story. Thank you for being here, thank you for being you, and thank you for making some chapters of my life a little more beautiful."
+"I hope 2027 brings you everything your heart has been quietly wishing for. May it be gentle with you, full of beautiful surprises, new beginnings, and dreams coming true.",
+"I hope you always find reasons to smile, even on difficult days, and people who make you feel appreciated.",
+"More than anything, I hope we make many more memories together and never become strangers, no matter where life takes us.",
+"Thank you for being here, for being you, for having such a beautiful heart, and for making some chapters of my life a little more special."
 ];
 
 const limit = max => rateLimit({ windowMs: 15 * 60e3, max, message: { error: 'Too many tries. Please wait a few minutes.' } });
