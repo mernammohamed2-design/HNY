@@ -1,12 +1,12 @@
 require('dotenv').config();
 const path = require('path'), crypto = require('crypto');
-const express = require('express'), rateLimit = require('express-rate-limit'), nodemailer = require('nodemailer');
+const express = require('express'), rateLimit = require('express-rate-limit');
 const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '10kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-const TO = 'mernammohamed2@gmail.com';
+const TO = (process.env.TO_EMAIL || 'mernammohamed2@gmail.com').trim();
 const SECRET = crypto.randomBytes(32);
 const sign = v => crypto.createHmac('sha256', SECRET).update(v).digest('hex');
 const same = (a, b) => crypto.timingSafeEqual(Buffer.from(sign(a)), Buffer.from(sign(b)));
@@ -35,8 +35,6 @@ app.post('/api/unlock', limit(30), (req, res) => {
   res.json({ token: makeToken(), letter: LETTER });
 });
 
-const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-  connectionTimeout: 10000, socketTimeout: 15000 });
 
 app.post('/api/reply', limit(10), async (req, res) => {
   if (!validToken(req.body.token)) return res.status(401).json({ error: 'Your session expired. Copy your note, refresh, and try again.' });
@@ -45,8 +43,14 @@ app.post('/api/reply', limit(10), async (req, res) => {
   if (!name || !message) return res.status(400).json({ error: 'Please write a little something first.' });
   const date = new Date().toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short', timeZone: process.env.TZ_NAME || 'Africa/Cairo' });
   try {
-    await mail.sendMail({ from: process.env.SMTP_USER, to: TO, subject: 'A Little New Year Reply – 2027',
-      text: `A new reply from your New Year letter!\n\nVisitor’s name:\n${name}\n\nTheir message:\n${message}\n\nSubmission date and time:\n${date}` });
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${(process.env.RESEND_API_KEY || '').trim()}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: 'New Year Letter <onboarding@resend.dev>', to: [TO], subject: 'A Little New Year Reply – 2027',
+        text: `A new reply from your New Year letter!\n\nVisitor’s name:\n${name}\n\nTheir message:\n${message}\n\nSubmission date and time:\n${date}` }),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`);
     res.json({ ok: true });
   } catch (e) {
     console.error('Mail error:', e.message);
